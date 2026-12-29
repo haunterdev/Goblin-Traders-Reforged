@@ -1,0 +1,16 @@
+entity.goblin_traders_reforged.goblin_trader.name=Goblin Handlare
+entity.goblin_traders_reforged.vein_goblin_trader.name=Vein Goblin Handlare
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=Irriterad Grymta
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=Vanlig Grymt
+item.goblin_traders_reforged.goblin_trader_spawn_egg=Skapelseägg för Goblin Handlare
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=Skapelseägg för Vein Goblin Handlare
+stat.goblin_traders_reforged.trade_with_goblin=Handlat med Goblins
+mob_spawner.type.zombie=Zombie
+mob_spawner.type.skeleton=Skelet
+mob_spawner.type.creeper=Creeper
+potion.effect.haste=Skyndsamhetbrygd
+potion.effect.absorption=Absorberingbrygd
+splash_potion.effect.haste=Kastbara skyndsamhetbrygd
+splash_potion.effect.absorption=Kastbara absorberingbrygd
+lingering_potion.effect.haste=Kvardröjande skyndsamhetbrygd
+lingering_potion.effect.absorption=Kvardröjande absorberingbrygd

@@ -1,0 +1,6 @@
+entity.goblin_traders_reforged.goblin_trader.name=Koboldhändler
+entity.goblin_traders_reforged.vein_goblin_trader.name=Venenkoboldhändler
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=genervtes Koboldgrunzen
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=Koboldgrunzen
+item.goblin_traders_reforged.goblin_trader_spawn_egg=Koboldhändler-Spawn-Ei
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=Venenkoboldhändler-Spawn-Ei

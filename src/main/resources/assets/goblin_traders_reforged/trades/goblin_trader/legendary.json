@@ -1,0 +1,34 @@
+{
+  "replace": false,
+  "trades": [
+    {
+      "type": "goblin_traders_reforged:basic",
+      "enchantments": [
+        {
+          "id": "minecraft:fortune",
+          "level": 5
+        },
+        {
+          "id": "minecraft:unbreaking",
+          "level": 5
+        }
+      ],
+      "experience": 1000,
+      "max_trades": 1,
+      "offer_item": {
+        "count": 1,
+        "item": "minecraft:diamond_pickaxe"
+      },
+      "payment_item": {
+        "count": 5,
+        "data": 5,
+        "item": "minecraft:skull"
+      },
+      "price_multiplier": 0.0,
+      "secondary_payment_item": {
+        "count": 1,
+        "item": "minecraft:diamond_pickaxe"
+      }
+    }
+  ]
+}

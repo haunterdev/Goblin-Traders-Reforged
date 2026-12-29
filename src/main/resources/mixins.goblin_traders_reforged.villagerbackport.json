@@ -1,0 +1,13 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "com.xy.goblin_traders_reforged.compat.villagerbackport",
+    "refmap": "mixins.goblin_traders_reforged.refmap.json",
+    "compatibilityLevel": "JAVA_8",
+    "mixins": [
+        "MixinRefillTrade"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}

@@ -1,0 +1,16 @@
+entity.goblin_traders_reforged.goblin_trader.name=Goblin Handlarz
+entity.goblin_traders_reforged.vein_goblin_trader.name=Goblin Handlarz Żył
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=Zirytowane Chrząknięcie
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=Bezczynne Chrząknięcie
+item.goblin_traders_reforged.goblin_trader_spawn_egg=Jajko Przyzywające Goblina Handlarza
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=Jajko Przyzywające Goblina Handlarza
+stat.goblin_traders_reforged.trade_with_goblin=Dokonano Handlu z Goblinami
+mob_spawner.type.zombie=Zombie
+mob_spawner.type.skeleton=Szkielet
+mob_spawner.type.creeper=Creeper
+potion.effect.haste=Mikstura Pośpiechu
+potion.effect.absorption=Mikstura Absorpcji
+splash_potion.effect.haste=Miotana Mikstura Pośpiechu
+splash_potion.effect.absorption=Miotana Mikstura Absorpcji
+lingering_potion.effect.haste=Trwała Miotana Mikstura Pośpiechu
+lingering_potion.effect.absorption=Trwała Miotana Mikstura Absorpcji

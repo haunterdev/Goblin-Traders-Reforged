@@ -1,0 +1,7 @@
+entity.goblin_traders_reforged.goblin_trader.name=ゴブリン行商人
+entity.goblin_traders_reforged.vein_goblin_trader.name=溶岩ゴブリン行商人
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=ゴブリンのうめき声
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=ゴブリンの声
+item.goblin_traders_reforged.goblin_trader_spawn_egg=ゴブリン行商人のスポーンエッグ
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=溶岩ゴブリン行商人のスポーンエッグ
+stat.goblin_traders_reforged.trade_with_goblin=ゴブリンと取引した回数

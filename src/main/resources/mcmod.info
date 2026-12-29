@@ -1,0 +1,22 @@
+[
+  {
+    "modid": "goblin_traders_reforged",
+    "name": "Goblin Traders Reforged",
+    "description": "Goblins with unique trades, underground in the Overworld and in the Nether.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://www.curseforge.com/minecraft/mc-mods/goblin-traders-reforged",
+    "authorList": [
+      "xy",
+      "MrCrayfish (Goblin Traders)"
+    ],
+    "credits": "A 1.12.2 port of Goblin Traders by MrCrayfish.",
+    "logoFile": "goblin_traders_reforged_banner.png",
+    "requiredMods": [
+      "mixinbooter"
+    ],
+    "dependencies": [
+      "mixinbooter"
+    ]
+  }
+]

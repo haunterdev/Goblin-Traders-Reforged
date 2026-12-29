@@ -1,0 +1,16 @@
+entity.goblin_traders_reforged.goblin_trader.name=ɹǝpɐɹ⟘ uᴉꞁqo⅁
+entity.goblin_traders_reforged.vein_goblin_trader.name=ɹǝpɐɹ⟘ uᴉꞁqo⅁ uᴉǝɅ
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=ʇunɹ⅁ pǝʎouuⱯ
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=ʇunɹ⅁ ǝꞁdI
+item.goblin_traders_reforged.goblin_trader_spawn_egg=ᵷᵷƎ uʍɐdS ɹǝpɐɹ⟘ uᴉꞁqo⅁
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=ᵷᵷƎ uʍɐdS ɹǝpɐɹ⟘ uᴉꞁqo⅁ uᴉǝɅ
+stat.goblin_traders_reforged.trade_with_goblin=suᴉꞁqo⅁ ɥʇᴉʍ pǝpɐɹ⟘
+mob_spawner.type.zombie=ǝᴉqɯoZ
+mob_spawner.type.skeleton=uoʇǝꞁǝʞS
+mob_spawner.type.creeper=ɹǝdǝǝɹƆ
+potion.effect.haste=ǝʇsɐH ɟo uoᴉʇoԀ
+potion.effect.absorption=uoᴉʇdɹosqⱯ ɟo uoᴉʇoԀ
+splash_potion.effect.haste=ǝʇsɐH ɟo uoᴉʇoԀ ɥsɐꞁdS
+splash_potion.effect.absorption=uoᴉʇdɹosqⱯ ɟo uoᴉʇoԀ ɥsɐꞁdS
+lingering_potion.effect.haste=ǝʇsɐH ɟo uoᴉʇoԀ ᵷuᴉɹǝᵷuᴉꞀ
+lingering_potion.effect.absorption=uoᴉʇdɹosqⱯ ɟo uoᴉʇoԀ ᵷuᴉɹǝᵷuᴉꞀ

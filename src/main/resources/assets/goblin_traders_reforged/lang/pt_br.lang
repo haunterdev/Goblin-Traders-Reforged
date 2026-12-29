@@ -1,0 +1,16 @@
+entity.goblin_traders_reforged.goblin_trader.name=Comerciante Goblin
+entity.goblin_traders_reforged.vein_goblin_trader.name=Comerciante Goblin de Lava
+subtitle.goblin_traders_reforged.goblin_trader.annoyed_grunt=Grunhido Irritado
+subtitle.goblin_traders_reforged.goblin_trader.idle_grunt=Grunhido Preguiçoso
+item.goblin_traders_reforged.goblin_trader_spawn_egg=Ovo Gerador de Comerciante Goblin
+item.goblin_traders_reforged.vein_goblin_trader_spawn_egg=Ovo Gerador de Comerciante Goblin de Lava
+stat.goblin_traders_reforged.trade_with_goblin=Trocado com Goblins
+mob_spawner.type.zombie=Zumbi
+mob_spawner.type.skeleton=Esqueleto
+mob_spawner.type.creeper=Creeper
+potion.effect.haste=Poção de Pressa
+potion.effect.absorption=Poção de Absorção
+splash_potion.effect.haste=Poção Arremessável de Pressa
+splash_potion.effect.absorption=Poção Arremessável de Absorção
+lingering_potion.effect.haste=Poção Prolongada de Pressa
+lingering_potion.effect.absorption=Poção Prolongada de Absorção

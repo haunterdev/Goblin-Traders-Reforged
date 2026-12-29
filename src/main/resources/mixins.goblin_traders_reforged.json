@@ -1,0 +1,17 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "com.xy.goblin_traders_reforged.mixin",
+    "refmap": "mixins.goblin_traders_reforged.refmap.json",
+    "compatibilityLevel": "JAVA_8",
+    "mixins": [
+        "IMixinContainerMerchant",
+        "MixinContainerRepair",
+        "MixinEnchantment",
+        "MixinSlotMerchantResult"
+    ],
+    "client": [],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
