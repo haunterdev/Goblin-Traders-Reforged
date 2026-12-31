@@ -19,7 +19,8 @@ How many trades of each rarity a goblin has, how often it restocks and which dim
 Trades can also be changed in [CraftTweaker](#crafttweaker) and [GroovyScript](#groovyscript) scripts.
 
 Trade files from a data pack for the original Goblin Traders on newer versions work here too: copy them over these files. A
-trade with an item that 1.12.2 does not have is named in the list of mistakes and left out.
+trade with an item that is not in your game is named in the list of mistakes and left out. Items from other mods work, so
+with a mod that adds newer items, such as Future MC, write the name that mod gives them.
 
 ## A trade
 
@@ -44,7 +45,7 @@ trade with an item that 1.12.2 does not have is named in the list of mistakes an
 | `secondary_payment_item` | What it wants on top |
 | `max_trades` | How often it trades before it has to restock. 12 when left out |
 | `experience` | The experience the player gets. 0 when left out |
-| `price_multiplier` | How demand moves the price in newer Minecraft versions. Prices stay put in 1.12.2 |
+| `price_multiplier` | How demand moves the price in newer versions. Prices stay put here |
 | `enchantments` | Enchantments on the offer: `[{ "id": "minecraft:sharpness", "level": 6 }]` |
 | `potion_effects` | Effects of an offered potion: `[{ "id": "minecraft:speed", "duration": 600, "amplifier": 1 }]`, the duration in ticks |
 | `conditions` | When the trade is on offer, see [below](#conditions) |

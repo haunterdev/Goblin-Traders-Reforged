@@ -1,16 +1,15 @@
 # Goblin Traders Reforged
 
-A 1.12.2 port of [Goblin Traders](https://www.curseforge.com/minecraft/mc-mods/goblin-traders) by MrCrayfish. The
-original starts at Minecraft 1.15.2. This is a backport, rebuilt on the 1.12.2 merchant, spawning and anvil code.
+A 1.12 port of [Goblin Traders](https://www.curseforge.com/minecraft/mc-mods/goblin-traders) by MrCrayfish, with its
+trading, spawning and anvil code rebuilt.
 
 Goblins turn up near you underground and in the Nether, and sell things villagers do not. They stay for a day, grunt
 at you, love a snack, and hit back when you hit them.
 
 ## What this version adds
 
-- Minecraft 1.12.2, which the original has no version for.
 - Every trade can be edited. Each goblin has a file per rarity in `config/goblin_traders_reforged/trades/`, and
-  `/goblintraders reload` loads a change without a restart.
+  `/goblintraders reload` loads a change without a restart. Trade files made for the original work there too.
 - Trades can wait for a time of day, dimension, biome, weather, moon phase, advancement and more. A trade that is not open
   yet is hidden, or shown with a lock and your own hint.
 - Locks for modpacks: Game Stages, FTB Quests, Better Questing, Thaumcraft research, Reskillable, Scaling Health, Serene
@@ -42,17 +41,17 @@ comes at, how long it stays, how often it restocks, whether it hits back, and ho
 
 ## Requirements
 
-- Minecraft 1.12.2
 - Forge 14.23.5.2860 or newer
 - [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 9.1 or newer
 
 Needed on the client and on the server.
 
-## Changes from the original
+## Potential improvements
 
-- Trades for items that came after 1.12.2 (copper, turtle eggs, pufferfish buckets, amethyst, blue ice, netherite)
-  and the Slow Falling and Dolphin's Grace potions are left out.
-- Trades are edited in the config folder in place of a data pack. Trade files made for the original work there too.
+- Future MC compatibility: goblins could sell the newer items that
+  [Future MC](https://www.curseforge.com/minecraft/mc-mods/future-mc) adds, such as netherite. A trade file can already use them.
+
+If you play with Future MC, or another mod that adds newer items, and want goblins to sell them, open an issue.
 
 ## Building
 
