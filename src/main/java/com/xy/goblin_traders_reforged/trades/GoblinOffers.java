@@ -37,21 +37,27 @@ public class GoblinOffers extends MerchantRecipeList
     {
         if (index > 0 && index < this.size())
         {
-            MerchantRecipe recipe = this.get(index);
-            return isSatisfied(recipe, primary, secondary) ? recipe : null;
+            return this.isSatisfied(index, primary, secondary) ? this.get(index) : null;
         }
-        for (MerchantRecipe recipe : this)
+        for (int i = 0; i < this.size(); i++)
         {
-            if (isSatisfied(recipe, primary, secondary))
+            if (this.isSatisfied(i, primary, secondary))
             {
-                return recipe;
+                return this.get(i);
             }
         }
         return null;
     }
 
-    private static boolean isSatisfied(MerchantRecipe recipe, ItemStack primary, ItemStack secondary)
+    /** Whether the player may use a trade at all. */
+    protected boolean isUnlocked(int index)
     {
-        return recipe instanceof GoblinMerchantOffer && ((GoblinMerchantOffer) recipe).satisfiedBy(primary, secondary);
+        return true;
+    }
+
+    private boolean isSatisfied(int index, ItemStack primary, ItemStack secondary)
+    {
+        MerchantRecipe recipe = this.get(index);
+        return this.isUnlocked(index) && recipe instanceof GoblinMerchantOffer && ((GoblinMerchantOffer) recipe).satisfiedBy(primary, secondary);
     }
 }

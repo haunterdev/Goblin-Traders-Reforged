@@ -32,7 +32,7 @@ import java.util.Random;
 import java.util.function.Function;
 
 /**
- * Brings one kind of goblin near a random player of its dimension from time to time. The countdown and the growing
+ * Brings one kind of goblin near a random player of its dimensions from time to time. The countdown and the growing
  * chance are saved with the overworld, so the nether goblin's run on while the nether is unloaded.
  */
 @Mod.EventBusSubscriber(modid = Constants.MOD_ID)
@@ -53,15 +53,13 @@ public class GoblinTraderSpawner extends WorldSavedData
     private static final class SpawnEntry
     {
         private final String dataName;
-        private final int dimension;
         private final IGoblinData data;
         private final Function<World, AbstractGoblinEntity> factory;
 
-        private SpawnEntry(ResourceLocation key, int dimension, IGoblinData data,
+        private SpawnEntry(ResourceLocation key, IGoblinData data,
                            Function<World, AbstractGoblinEntity> factory)
         {
             this.dataName = key.toString().replace(':', '_') + "_spawner";
-            this.dimension = dimension;
             this.data = data;
             this.factory = factory;
         }
@@ -75,9 +73,9 @@ public class GoblinTraderSpawner extends WorldSavedData
 
     public static void init()
     {
-        ENTRIES.add(new SpawnEntry(Utils.resource("goblin_trader"), 0,
+        ENTRIES.add(new SpawnEntry(Utils.resource("goblin_trader"),
                 Config.ENTITIES.goblinTrader, GoblinTrader::new));
-        ENTRIES.add(new SpawnEntry(Utils.resource("vein_goblin_trader"), -1,
+        ENTRIES.add(new SpawnEntry(Utils.resource("vein_goblin_trader"),
                 Config.ENTITIES.veinGoblinTrader, VeinGoblinTrader::new));
     }
 
@@ -127,7 +125,7 @@ public class GoblinTraderSpawner extends WorldSavedData
             return;
         }
 
-        if (spawnGoblin(entry))
+        if (spawnGoblin(entry, overworld.rand))
         {
             this.runDelay = entry.data.getSpawnDelay();
             this.spawnChance = entry.data.getSpawnChance();
@@ -135,21 +133,24 @@ public class GoblinTraderSpawner extends WorldSavedData
         }
     }
 
-    private static boolean spawnGoblin(SpawnEntry entry)
+    private static boolean spawnGoblin(SpawnEntry entry, Random random)
     {
-        WorldServer world = DimensionManager.getWorld(entry.dimension);
-        if (world == null)
+        List<EntityPlayer> players = new ArrayList<>();
+        for (int dimension : entry.data.getSpawnDimensions())
         {
-            return false;
+            WorldServer world = DimensionManager.getWorld(dimension);
+            if (world != null)
+            {
+                players.addAll(world.getPlayers(EntityPlayer.class, EntityPlayer::isEntityAlive));
+            }
         }
-
-        List<EntityPlayer> players = world.getPlayers(EntityPlayer.class, EntityPlayer::isEntityAlive);
         if (players.isEmpty())
         {
             return false;
         }
 
-        EntityPlayer player = players.get(world.rand.nextInt(players.size()));
+        EntityPlayer player = players.get(random.nextInt(players.size()));
+        WorldServer world = (WorldServer) player.world;
         BlockPos pos = createSpawnPosition(world, new BlockPos(player), SPAWN_RANGE);
         if (pos == null)
         {

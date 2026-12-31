@@ -45,20 +45,6 @@
     },
     {
       "type": "goblin_traders_reforged:basic",
-      "experience": 6,
-      "max_trades": 30,
-      "offer_item": {
-        "count": 2,
-        "item": "minecraft:copper_ingot"
-      },
-      "payment_item": {
-        "count": 1,
-        "item": "minecraft:raw_copper"
-      },
-      "price_multiplier": 0.0
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
       "experience": 4,
       "max_trades": 24,
       "offer_item": {

@@ -9,6 +9,13 @@ at you, love a snack, and hit back when you hit them.
 ## What this version adds
 
 - Minecraft 1.12.2, which the original has no version for.
+- Every trade can be edited. Each goblin has a file per rarity in `config/goblin_traders_reforged/trades/`, and
+  `/goblintraders reload` loads a change without a restart.
+- Trades can wait for a time of day, dimension, biome, weather, moon phase, advancement and more. A trade that is not open
+  yet is hidden, or shown with a lock and your own hint.
+- Locks for modpacks: Game Stages, FTB Quests, Better Questing, Thaumcraft research, Reskillable, Scaling Health, Serene
+  Seasons and Bloodmoon.
+- Trades can be added and removed in CraftTweaker and GroovyScript scripts.
 - Support for the modern trading screens of Better Trading Menu and Village & Pillage Backport: clicking a goblin's
   offer puts in the right enchanted book or potion.
 - No library mod. The settings are a normal Forge config file.
@@ -28,8 +35,10 @@ at you, love a snack, and hit back when you hit them.
 
 ## Config
 
-`config/goblin_traders_reforged.cfg` has, for each goblin: how often it comes, the heights it comes at, how long it
-stays, how often it restocks, whether it hits back, and how many trades of each rarity it brings.
+`config/goblin_traders_reforged.cfg` has, for each goblin: how often it comes, the dimensions and heights it
+comes at, how long it stays, how often it restocks, whether it hits back, and how many trades of each rarity it brings.
+
+[TRADES.md](TRADES.md) shows how to write a trade, with every condition and script call.
 
 ## Requirements
 
@@ -43,7 +52,7 @@ Needed on the client and on the server.
 
 - Trades for items that came after 1.12.2 (copper, turtle eggs, pufferfish buckets, amethyst, blue ice, netherite)
   and the Slow Falling and Dolphin's Grace potions are left out.
-- The trades are part of the mod. Data packs came after 1.12.2.
+- Trades are edited in the config folder in place of a data pack. Trade files made for the original work there too.
 
 ## Building
 

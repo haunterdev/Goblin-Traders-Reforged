@@ -19,33 +19,6 @@
       "type": "goblin_traders_reforged:basic",
       "experience": 10,
       "offer_item": {
-        "count": 6,
-        "item": "minecraft:emerald"
-      },
-      "payment_item": {
-        "count": 1,
-        "item": "minecraft:turtle_egg"
-      },
-      "price_multiplier": 0.0
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
-      "experience": 10,
-      "max_trades": 4,
-      "offer_item": {
-        "count": 8,
-        "item": "minecraft:emerald"
-      },
-      "payment_item": {
-        "count": 1,
-        "item": "minecraft:pufferfish_bucket"
-      },
-      "price_multiplier": 0.0
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
-      "experience": 10,
-      "offer_item": {
         "count": 1,
         "item": "minecraft:sponge"
       },
@@ -125,20 +98,6 @@
         "count": 3,
         "item": "minecraft:paper"
       }
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
-      "experience": 4,
-      "max_trades": 20,
-      "offer_item": {
-        "count": 1,
-        "item": "minecraft:emerald"
-      },
-      "payment_item": {
-        "count": 2,
-        "item": "minecraft:amethyst_shard"
-      },
-      "price_multiplier": 0.0
     }
   ]
 }

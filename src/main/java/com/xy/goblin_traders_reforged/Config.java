@@ -45,8 +45,8 @@ public final class Config
 
     public static class Entities
     {
-        public final Goblin goblinTrader = new Goblin(25, 12000, 24000, 24000, 0, 50);
-        public final Goblin veinGoblinTrader = new Goblin(25, 12000, 24000, 24000, 0, 128);
+        public final Goblin goblinTrader = new Goblin(0, 25, 12000, 24000, 24000, 0, 50);
+        public final Goblin veinGoblinTrader = new Goblin(-1, 25, 12000, 24000, 24000, 0, 128);
         public boolean preventDespawnIfNamed = true;
 
         private Entities() {}
@@ -56,14 +56,19 @@ public final class Config
     {
         private final int defSpawnChance, defSpawnInterval, defSpawnDelay, defDespawnDelay, defMinY, defMaxY;
 
+        private final int defDimension;
+
+        private int[] spawnDimensions;
         private int spawnChance, spawnInterval, spawnDelay, despawnDelay, minSpawnYLevel, maxSpawnYLevel;
         private int restockDelay = 48000;
         private boolean canAttackBack = true;
         private int gruntNoiseInterval = 80;
         public final Trades trades = new Trades();
 
-        private Goblin(int spawnChance, int spawnInterval, int spawnDelay, int despawnDelay, int minLevel, int maxLevel)
+        private Goblin(int dimension, int spawnChance, int spawnInterval, int spawnDelay, int despawnDelay, int minLevel, int maxLevel)
         {
+            this.defDimension = dimension;
+            this.spawnDimensions = new int[] {dimension};
             this.defSpawnChance = this.spawnChance = spawnChance;
             this.defSpawnInterval = this.spawnInterval = spawnInterval;
             this.defSpawnDelay = this.spawnDelay = spawnDelay;
@@ -82,6 +87,8 @@ public final class Config
                 "The amount of ticks before the trader will start spawning in a new world");
             this.despawnDelay = config.getInt("traderDespawnDelay", category, this.defDespawnDelay, 1, Integer.MAX_VALUE,
                 "The amount of ticks before the trader will despawn");
+            this.spawnDimensions = config.get(category, "spawnDimensions", new int[] {this.defDimension},
+                "The ids of the dimensions the trader spawns in. Empty for none").getIntList();
             this.minSpawnYLevel = config.getInt("traderMinSpawnLevel", category, this.defMinY, 0, 255,
                 "The minimum level the trader can spawn");
             this.maxSpawnYLevel = config.getInt("traderMaxSpawnLevel", category, this.defMaxY, 0, 255,
@@ -99,6 +106,7 @@ public final class Config
         @Override public int getSpawnInterval() { return this.spawnInterval; }
         @Override public int getSpawnDelay() { return this.spawnDelay; }
         @Override public int getDespawnDelay() { return this.despawnDelay; }
+        @Override public int[] getSpawnDimensions() { return this.spawnDimensions; }
         @Override public int getMinSpawnYLevel() { return this.minSpawnYLevel; }
         @Override public int getMaxSpawnYLevel() { return this.maxSpawnYLevel; }
         @Override public int getRestockDelay() { return this.restockDelay; }

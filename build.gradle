@@ -27,6 +27,10 @@ repositories {
         name 'CleanroomMC'
         url 'https://maven.cleanroommc.com'
     }
+    maven {
+        name 'BlameJared'
+        url 'https://maven.blamejared.com'
+    }
 }
 
 dependencies {
@@ -41,9 +45,18 @@ dependencies {
     annotationProcessor (mixinBooter) {
         transitive = false
     }
+
+    // Script mods, there for packs that have them.
+    compileOnly('CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.719') { transitive = false }
+    compileOnly('CraftTweaker2:CraftTweaker2-API:4.1.20.719') { transitive = false }
+    compileOnly('CraftTweaker2:ZenScript:4.1.20.719') { transitive = false }
+    compileOnly('com.cleanroommc:groovyscript:1.4.3') { transitive = false }
 }
 
 processResources {
+    // The guide is written next to the trade files.
+    from('TRADES.md') { into 'assets/goblin_traders_reforged/trades' }
+
     inputs.property 'version', project.version
     inputs.property 'mcversion', '1.12.2'
 

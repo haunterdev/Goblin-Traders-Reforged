@@ -35,20 +35,6 @@
     },
     {
       "type": "goblin_traders_reforged:basic",
-      "experience": 10,
-      "max_trades": 64,
-      "offer_item": {
-        "count": 1,
-        "item": "minecraft:blue_ice"
-      },
-      "payment_item": {
-        "count": 4,
-        "item": "minecraft:packed_ice"
-      },
-      "price_multiplier": 0.0
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
       "enchantments": [
         {
           "id": "minecraft:luck_of_the_sea",

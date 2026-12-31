@@ -88,26 +88,6 @@
       "offer_item": {
         "count": 1,
         "item": "minecraft:potion",
-        "nbt": "{Potion:\"goblin_traders_reforged:dolphins_grace\"}"
-      },
-      "payment_item": {
-        "count": 25,
-        "item": "minecraft:emerald"
-      },
-      "price_multiplier": 0.5,
-      "secondary_payment_item": {
-        "count": 1,
-        "item": "minecraft:potion",
-        "nbt": "{Potion:\"minecraft:awkward\"}"
-      }
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
-      "experience": 100,
-      "max_trades": 4,
-      "offer_item": {
-        "count": 1,
-        "item": "minecraft:potion",
         "nbt": "{Potion:\"goblin_traders_reforged:powerful_strength\"}"
       },
       "payment_item": {

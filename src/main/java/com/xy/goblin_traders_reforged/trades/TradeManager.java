@@ -1,25 +1,23 @@
 package com.xy.goblin_traders_reforged.trades;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.xy.goblin_traders_reforged.Constants;
 import com.xy.goblin_traders_reforged.trades.type.BasicTrade;
 import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nullable;
-import java.io.*;
-import java.nio.charset.StandardCharsets;
+import com.google.gson.JsonSyntaxException;
+import java.io.File;
 import java.util.*;
 
 public class TradeManager
 {
-    private static final Gson GSON = new GsonBuilder().create();
     private static TradeManager instance;
 
     private final Map<ResourceLocation, TradeSerializer<?>> serializers = new HashMap<>();
     private final LinkedHashSet<ResourceLocation> traders = new LinkedHashSet<>();
     private Map<ResourceLocation, EntityTrades> entityToTrades = new HashMap<>();
+    private TradeFiles files;
+    private boolean loaded;
 
     private TradeManager()
     {
@@ -57,39 +55,64 @@ public class TradeManager
         return this.serializers.get(id);
     }
 
-    public void load()
+    /** Where the trade files are. */
+    public void setFolder(File folder)
     {
-        Map<ResourceLocation, EntityTrades> map = new HashMap<>();
+        this.files = new TradeFiles(folder);
+    }
 
+    /**
+     * Reads the trade files and makes the changes of the scripts. Returns what is wrong with them, a line per problem;
+     * what is not wrong is in use either way.
+     */
+    public List<String> load()
+    {
+        List<String> problems = new ArrayList<>();
+        Map<ResourceLocation, EntityTrades.Builder> builders = new LinkedHashMap<>();
+        this.files.writeGuide();
         for (ResourceLocation traderKey : this.traders)
         {
             EntityTrades.Builder builder = EntityTrades.Builder.create();
-
             for (TradeRarity rarity : TradeRarity.values())
             {
-                String path = String.format("/assets/goblin_traders_reforged/trades/%s/%s.json",
-                    traderKey.getPath(), rarity.getKey());
-                try (InputStream is = TradeManager.class.getResourceAsStream(path))
+                String name = TradeFiles.name(traderKey, rarity);
+                try
                 {
-                    if (is == null)
-                    {
-                        continue;
-                    }
-                    try (Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8))
-                    {
-                        JsonObject object = GSON.fromJson(reader, JsonObject.class);
-                        builder.deserialize(rarity, object);
-                    }
+                    builder.deserialize(rarity, this.files.read(name), problem -> problems.add(name + ", " + problem));
                 }
-                catch (IOException e)
+                catch (JsonSyntaxException e)
                 {
-                    Constants.LOG.error("Failed to load trade file: {}", path, e);
+                    problems.add(name + ": this is not JSON, " + (e.getCause() == null ? e : e.getCause()).getMessage());
+                }
+                catch (RuntimeException e)
+                {
+                    problems.add(name + ": " + e.getMessage());
                 }
             }
-
-            map.put(traderKey, builder.build());
+            builders.put(traderKey, builder);
         }
+        ScriptedTrades.CRAFT_TWEAKER.apply(builders);
+        ScriptedTrades.GROOVY_SCRIPT.apply(builders);
 
+        Map<ResourceLocation, EntityTrades> map = new HashMap<>();
+        builders.forEach((key, builder) -> map.put(key, builder.build()));
         this.entityToTrades = map;
+        this.loaded = true;
+
+        problems.forEach(problem -> Constants.LOG.error("Goblin trades: {}", problem));
+        Constants.LOG.info("{} goblin trades loaded", this.size());
+        return problems;
+    }
+
+    /** Whether the trades have been read once, after which a change to them needs another {@link #load()}. */
+    public boolean isLoaded()
+    {
+        return this.loaded;
+    }
+
+    /** The number of trades of all traders. */
+    public int size()
+    {
+        return this.entityToTrades.values().stream().mapToInt(EntityTrades::size).sum();
     }
 }

@@ -835,26 +835,6 @@
         "item": "minecraft:potion",
         "nbt": "{Potion:\"minecraft:awkward\"}"
       }
-    },
-    {
-      "type": "goblin_traders_reforged:basic",
-      "experience": 100,
-      "max_trades": 8,
-      "offer_item": {
-        "count": 1,
-        "item": "minecraft:potion",
-        "nbt": "{Potion:\"goblin_traders_reforged:extended_slow_falling\"}"
-      },
-      "payment_item": {
-        "count": 15,
-        "item": "minecraft:emerald"
-      },
-      "price_multiplier": 0.5,
-      "secondary_payment_item": {
-        "count": 1,
-        "item": "minecraft:potion",
-        "nbt": "{Potion:\"minecraft:awkward\"}"
-      }
     }
   ]
 }

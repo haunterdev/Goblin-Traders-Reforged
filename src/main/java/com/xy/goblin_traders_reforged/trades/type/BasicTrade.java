@@ -3,28 +3,20 @@ package com.xy.goblin_traders_reforged.trades.type;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.xy.goblin_traders_reforged.Constants;
+import com.google.gson.JsonParseException;
 import com.xy.goblin_traders_reforged.trades.GoblinTrade;
 import com.xy.goblin_traders_reforged.trades.ITradeType;
+import com.xy.goblin_traders_reforged.trades.TradeItems;
 import com.xy.goblin_traders_reforged.trades.TradeSerializer;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.init.Items;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemEnchantedBook;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.JsonToNBT;
-import net.minecraft.nbt.NBTException;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.potion.PotionType;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
-
-import javax.annotation.Nullable;
 
 import java.util.*;
 
@@ -95,6 +87,9 @@ public class BasicTrade implements ITradeType<GoblinTrade>
 
     public static class Serializer extends TradeSerializer<BasicTrade>
     {
+        private static final Set<String> KEYS = new HashSet<>(Arrays.asList("offer_item", "payment_item",
+            "secondary_payment_item", "price_multiplier", "max_trades", "experience", "enchantments", "potion_effects"));
+
         Serializer()
         {
             super(new ResourceLocation("goblin_traders_reforged", "basic"));
@@ -104,92 +99,59 @@ public class BasicTrade implements ITradeType<GoblinTrade>
         public BasicTrade deserialize(JsonObject object)
         {
             Builder builder = Builder.create();
-
-            ItemStack offerStack = deserializeItem(object.getAsJsonObject("offer_item"));
-            if (offerStack == null)
-            {
-                Constants.LOG.info("Skipping trade: offer_item not in 1.12.2");
-                return null;
-            }
-            builder.setOfferStack(offerStack);
-
-            ItemStack paymentStack = deserializeItem(object.getAsJsonObject("payment_item"));
-            if (paymentStack == null)
-            {
-                Constants.LOG.info("Skipping trade: payment_item not in 1.12.2");
-                return null;
-            }
-            builder.setPaymentStack(paymentStack);
-
+            builder.setOfferStack(TradeItems.readOffer(object, "offer_item"));
+            builder.setPaymentStack(TradeItems.readPayment(object, "payment_item"));
             if (object.has("secondary_payment_item"))
             {
-                ItemStack secondaryStack = deserializeItem(object.getAsJsonObject("secondary_payment_item"));
-                if (secondaryStack == null)
-                {
-                    Constants.LOG.info("Skipping trade: secondary_payment_item not in 1.12.2");
-                    return null;
-                }
-                builder.setSecondaryPaymentStack(secondaryStack);
+                builder.setSecondaryPaymentStack(TradeItems.readPayment(object, "secondary_payment_item"));
             }
-
-            builder.setPriceMultiplier(object.has("price_multiplier")
-                ? object.get("price_multiplier").getAsFloat() : 0.05f);
-            builder.setMaxTrades(object.has("max_trades")
-                ? object.get("max_trades").getAsInt() : 12);
-            builder.setExperience(object.has("experience")
-                ? object.get("experience").getAsInt() : 0);
-
-            if (object.has("enchantments"))
-            {
-                JsonArray enchantmentArray = object.getAsJsonArray("enchantments");
-                for (JsonElement element : enchantmentArray)
-                {
-                    JsonObject enchObj = element.getAsJsonObject();
-                    String id = enchObj.get("id").getAsString();
-                    Enchantment enchantment = Enchantment.getEnchantmentByLocation(id);
-                    if (enchantment == null)
-                    {
-                        Constants.LOG.warn("Unknown enchantment: {}, skipping", id);
-                        continue;
-                    }
-                    int level = enchObj.has("level") ? enchObj.get("level").getAsInt() : 1;
-                    builder.addEnchantment(new EnchantmentData(enchantment, level));
-                }
-            }
-
-            if (object.has("potion_effects"))
-            {
-                JsonArray effectsArray = object.getAsJsonArray("potion_effects");
-                for (JsonElement element : effectsArray)
-                {
-                    JsonObject effectObj = element.getAsJsonObject();
-                    String id = effectObj.get("id").getAsString();
-                    Potion potion = Potion.getPotionFromResourceLocation(id);
-                    if (potion == null)
-                    {
-                        Constants.LOG.warn("Unknown potion: {}, skipping", id);
-                        continue;
-                    }
-                    int duration = effectObj.has("duration") ? effectObj.get("duration").getAsInt() : 1;
-                    int amplifier = effectObj.has("amplifier") ? effectObj.get("amplifier").getAsInt() : 1;
-                    boolean showParticles = effectObj.has("show_particles")
-                        ? effectObj.get("show_particles").getAsBoolean() : true;
-                    builder.addPotionEffect(new PotionEffect(potion, duration, amplifier, false, showParticles));
-                }
-            }
-
+            readSettings(builder, object);
             return builder.build();
+        }
+
+        @Override
+        public Set<String> getKeys()
+        {
+            return KEYS;
+        }
+
+        /** Reads everything about a trade but its items. */
+        public static void readSettings(Builder builder, JsonObject object)
+        {
+            builder.setPriceMultiplier(JsonUtils.getFloat(object, "price_multiplier", 0.05F));
+            builder.setMaxTrades(JsonUtils.getInt(object, "max_trades", 12));
+            builder.setExperience(JsonUtils.getInt(object, "experience", 0));
+
+            for (JsonElement element : JsonUtils.getJsonArray(object, "enchantments", new JsonArray()))
+            {
+                JsonObject enchantment = JsonUtils.getJsonObject(element, "enchantments");
+                builder.addEnchantment(new EnchantmentData(TradeItems.findEnchantment(JsonUtils.getString(enchantment, "id")),
+                        JsonUtils.getInt(enchantment, "level", 1)));
+            }
+
+            for (JsonElement element : JsonUtils.getJsonArray(object, "potion_effects", new JsonArray()))
+            {
+                JsonObject effect = JsonUtils.getJsonObject(element, "potion_effects");
+                String id = JsonUtils.getString(effect, "id");
+                Potion potion = Potion.getPotionFromResourceLocation(id);
+                if (potion == null)
+                {
+                    throw new JsonParseException("there is no potion effect called \"" + id + "\"");
+                }
+                builder.addPotionEffect(new PotionEffect(potion, JsonUtils.getInt(effect, "duration", 1),
+                        JsonUtils.getInt(effect, "amplifier", 1), false, JsonUtils.getBoolean(effect, "show_particles", true)));
+            }
         }
 
         @Override
         public JsonObject serialize(BasicTrade trade)
         {
             JsonObject object = super.serialize(trade);
-            object.add("offer_item", serializeItemStack(trade.offerStack));
-            object.add("payment_item", serializeItemStack(trade.paymentStack));
+            object.add("offer_item", TradeItems.write(trade.offerStack));
+            object.add("payment_item", TradeItems.write(trade.paymentStack));
             if (!trade.secondaryPaymentStack.isEmpty())
             {
-                object.add("secondary_payment_item", serializeItemStack(trade.secondaryPaymentStack));
+                object.add("secondary_payment_item", TradeItems.write(trade.secondaryPaymentStack));
             }
             if (trade.priceMultiplier != 0.05f)
             {
@@ -232,79 +194,6 @@ public class BasicTrade implements ITradeType<GoblinTrade>
                 object.add("potion_effects", arr);
             }
             return object;
-        }
-
-        private JsonObject serializeItemStack(ItemStack stack)
-        {
-            JsonObject object = new JsonObject();
-            object.addProperty("item",
-                Objects.requireNonNull(stack.getItem().getRegistryName()).toString());
-            object.addProperty("count", stack.getCount());
-            if (stack.hasTagCompound())
-            {
-                object.addProperty("nbt",
-                    Objects.requireNonNull(stack.getTagCompound()).toString());
-            }
-            return object;
-        }
-
-        /** The trade files name enchantments; 1.12.2 stores them by number. */
-        private static NBTTagList withNumericIds(NBTTagList named)
-        {
-            NBTTagList numbered = new NBTTagList();
-            for (int i = 0; i < named.tagCount(); i++)
-            {
-                NBTTagCompound entry = named.getCompoundTagAt(i);
-                Enchantment enchantment = Enchantment.getEnchantmentByLocation(entry.getString("id"));
-                if (enchantment == null)
-                {
-                    Constants.LOG.warn("Unknown enchantment: {}, skipping", entry.getString("id"));
-                    continue;
-                }
-                NBTTagCompound converted = new NBTTagCompound();
-                converted.setShort("id", (short) Enchantment.getEnchantmentID(enchantment));
-                converted.setShort("lvl", entry.getShort("lvl"));
-                numbered.appendTag(converted);
-            }
-            return numbered;
-        }
-
-        @Nullable
-        private ItemStack deserializeItem(JsonObject object)
-        {
-            String itemId = object.get("item").getAsString();
-            Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
-            if (item == null)
-            {
-                Constants.LOG.info("Item not in 1.12.2: {}", itemId);
-                return null;
-            }
-            int count = object.has("count") ? object.get("count").getAsInt() : 1;
-            // Metadata picks the variant of an item that 1.13 split up, such as a dragon head.
-            int data = object.has("data") ? object.get("data").getAsInt() : 0;
-            ItemStack stack = new ItemStack(item, count, data);
-            if (object.has("nbt"))
-            {
-                try
-                {
-                    NBTTagCompound tag = JsonToNBT.getTagFromJson(object.get("nbt").getAsString());
-                    if (tag.hasKey("Potion", 8) && !PotionType.REGISTRY.containsKey(new ResourceLocation(tag.getString("Potion"))))
-                    {
-                        Constants.LOG.info("Potion not in 1.12.2: {}", tag.getString("Potion"));
-                        return null;
-                    }
-                    if (tag.hasKey("StoredEnchantments", 9))
-                    {
-                        tag.setTag("StoredEnchantments", withNumericIds(tag.getTagList("StoredEnchantments", 10)));
-                    }
-                    stack.setTagCompound(tag);
-                }
-                catch (NBTException e)
-                {
-                    Constants.LOG.warn("Failed to parse NBT for item: {}", itemId, e);
-                }
-            }
-            return stack;
         }
     }
 

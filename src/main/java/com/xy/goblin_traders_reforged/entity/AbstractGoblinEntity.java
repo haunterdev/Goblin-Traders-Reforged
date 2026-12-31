@@ -3,8 +3,16 @@ package com.xy.goblin_traders_reforged.entity;
 import com.xy.goblin_traders_reforged.Config;
 import com.xy.goblin_traders_reforged.core.ModSounds;
 import com.xy.goblin_traders_reforged.entity.ai.goal.*;
+import com.xy.goblin_traders_reforged.network.OffersMessage;
+import com.xy.goblin_traders_reforged.trades.EntityTrades;
 import com.xy.goblin_traders_reforged.trades.GoblinMerchantOffer;
 import com.xy.goblin_traders_reforged.trades.GoblinOffers;
+import com.xy.goblin_traders_reforged.trades.GoblinTrade;
+import com.xy.goblin_traders_reforged.trades.IRaritySettings;
+import com.xy.goblin_traders_reforged.trades.PlayerOffers;
+import com.xy.goblin_traders_reforged.trades.TradeManager;
+import com.xy.goblin_traders_reforged.trades.TradeRarity;
+import com.xy.goblin_traders_reforged.trades.condition.TradeContext;
 import com.xy.goblin_traders_reforged.util.Utils;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.*;
@@ -22,6 +30,7 @@ import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
@@ -37,11 +46,16 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import io.netty.buffer.Unpooled;
+
 import javax.annotation.Nullable;
 import java.util.*;
 
 public abstract class AbstractGoblinEntity extends TraderCreatureEntity
 {
+    /** How often the conditions of the trades are looked at while the trade screen is open, in ticks. */
+    private static final int CONDITION_INTERVAL = 20;
+
     // ---- Synced data keys -------------------------------------------------
     protected static final DataParameter<Boolean> STUNNED =
             EntityDataManager.createKey(AbstractGoblinEntity.class, DataSerializers.BOOLEAN);
@@ -59,6 +73,10 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
 
     @Nullable
     private GoblinOffers offers;
+
+    /** What the customer sees of the offers. */
+    @Nullable
+    private PlayerOffers customerOffers;
 
     // ---- Timers -----------------------------------------------------------
     private int stunDelay;
@@ -192,6 +210,12 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
             this.resendTradeSlots();
         }
 
+        if (this.customerOffers != null && this.ticksExisted % CONDITION_INTERVAL == 0
+                && this.customerOffers.update(new TradeContext(this, this.customer)))
+        {
+            this.resendOffers();
+        }
+
         // Stun timer tick
         if (this.stunDelay > 0)
         {
@@ -271,6 +295,21 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
         }
     }
 
+    /** Shows the customer which trades are locked now. */
+    private void resendOffers()
+    {
+        if (!(this.customer instanceof EntityPlayerMP) || !(this.customer.openContainer instanceof ContainerMerchant))
+        {
+            return;
+        }
+        ContainerMerchant window = (ContainerMerchant) this.customer.openContainer;
+        window.getMerchantInventory().resetRecipeAndSlots();
+        PacketBuffer buffer = new PacketBuffer(Unpooled.buffer());
+        this.customerOffers.writeToBuf(buffer);
+        OffersMessage.send((EntityPlayerMP) this.customer, window.windowId, buffer);
+        this.resendTradeSlots();
+    }
+
     // Simple lerp helper, 1.12.2 MathHelper has no lerp(float,float,float)
     private static float lerp(float delta, float start, float end)
     {
@@ -285,6 +324,7 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
     public void setCustomer(@Nullable EntityPlayer player)
     {
         this.customer = player;
+        this.customerOffers = null;
     }
 
     @Override
@@ -299,16 +339,42 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
         return this.customer != null;
     }
 
+    /** The trades a player can have, or all trades of the goblin when none is given. The client knows of none. */
     @Override
-    @Nullable
-    public MerchantRecipeList getRecipes(EntityPlayer player)
+    public MerchantRecipeList getRecipes(@Nullable EntityPlayer player)
     {
+        if (this.world.isRemote)
+        {
+            return new GoblinOffers();
+        }
         if (this.offers == null)
         {
             this.offers = new GoblinOffers();
             this.populateTradeData();
         }
-        return this.offers;
+        if (player == null)
+        {
+            return this.offers;
+        }
+        if (player != this.customer)
+        {
+            return new PlayerOffers(this.offers, new TradeContext(this, player));
+        }
+        if (this.customerOffers == null)
+        {
+            this.customerOffers = new PlayerOffers(this.offers, new TradeContext(this, player));
+        }
+        return this.customerOffers;
+    }
+
+    /** Throws the trades away; new ones are picked when they are next asked for. */
+    public void renewTrades()
+    {
+        if (this.customer != null)
+        {
+            this.customer.closeScreen();
+        }
+        this.offers = null;
     }
 
     @Override
@@ -365,11 +431,62 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
     //  Trade population
     // ========================================================================
 
+    /** How many trades of a rarity this goblin has. */
+    protected abstract IRaritySettings getRaritySettings(TradeRarity rarity);
+
+    /** Picks the trades of the goblin, by the settings of each rarity. */
+    private void populateTradeData()
+    {
+        EntityTrades entityTrades = TradeManager.instance().getTrades(this.getTraderType());
+        if (entityTrades == null)
+        {
+            return;
+        }
+
+        for (TradeRarity rarity : TradeRarity.values())
+        {
+            IRaritySettings settings = this.getRaritySettings(rarity);
+            if (settings.includeChance() <= 0.0D
+                    || (settings.includeChance() < 1.0D && this.rand.nextDouble() > settings.includeChance()))
+            {
+                continue;
+            }
+
+            int min = Math.min(settings.getMinValue(), settings.getMaxValue());
+            int max = Math.max(settings.getMinValue(), settings.getMaxValue());
+            int count = min + this.rand.nextInt(max - min + 1);
+            this.addTrades(rarity, entityTrades.getTradeMap().get(rarity), count);
+        }
+    }
+
     /**
-     * Populates {@link #offers} from {@code TradeManager} + config-driven
-     * rarity settings. Called lazily when the recipe list is first needed.
+     * Adds trades until {@code count} of them are there for every player. The ones with conditions come on top, and
+     * out of all of them each player sees the first {@code count} that are on offer to them.
      */
-    protected abstract void populateTradeData();
+    private void addTrades(TradeRarity rarity, List<GoblinTrade> trades, int count)
+    {
+        List<GoblinTrade> pool = new ArrayList<>(trades);
+        if (rarity.shouldShuffle())
+        {
+            Collections.shuffle(pool);
+        }
+
+        int shown = 0;
+        for (GoblinTrade trade : pool)
+        {
+            if (shown >= count)
+            {
+                break;
+            }
+            if (trade.isAlwaysShown())
+            {
+                shown++;
+            }
+            GoblinMerchantOffer offer = trade.toMerchantRecipe();
+            offer.setGroup(rarity.getKey(), count);
+            this.offers.add(offer);
+        }
+    }
 
     // ========================================================================
     //  Interaction
@@ -405,13 +522,22 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity
         else if (this.isEntityAlive() && !this.hasCustomer() && !this.isChild()
                 && (this.isImmuneToFire || !this.isBurning()) && !this.isStunned())
         {
-            MerchantRecipeList recipes = this.getRecipes(player);
-            if (recipes != null && recipes.isEmpty())
+            if (this.world.isRemote)
             {
                 return true;
             }
 
-            if (!this.world.isRemote && this.getRevengeTarget() != player)
+            if (this.getRecipes(player).isEmpty())
+            {
+                if (!this.getRecipes(null).isEmpty())
+                {
+                    this.playSound(ModSounds.ENTITY_GOBLIN_TRADER_ANNOYED_GRUNT, 1.0F,
+                            0.9F + this.rand.nextFloat() * 0.2F);
+                }
+                return true;
+            }
+
+            if (this.getRevengeTarget() != player)
             {
                 this.setCustomer(player);
                 player.displayVillagerTradeGui(this);

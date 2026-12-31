@@ -10,6 +10,8 @@ public interface IGoblinData
 
     int getDespawnDelay();
 
+    int[] getSpawnDimensions();
+
     int getMinSpawnYLevel();
 
     int getMaxSpawnYLevel();

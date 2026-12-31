@@ -16,11 +16,14 @@ public final class PaymentSlots
     {
     }
 
-    /** The slots that pay, the ones holding exactly what is asked before the ones holding a better enchanted book. */
+    /**
+     * The slots that pay, the ones holding exactly what is shown before the ones holding a better enchanted book or
+     * another item the trade takes.
+     */
     public static List<Integer> find(ItemStack payment, Container window)
     {
         List<Integer> exact = new ArrayList<>();
-        List<Integer> better = new ArrayList<>();
+        List<Integer> others = new ArrayList<>();
         for (int i = PLAYER_START; i < window.inventorySlots.size(); i++)
         {
             ItemStack given = window.inventorySlots.get(i).getStack();
@@ -28,14 +31,15 @@ public final class PaymentSlots
             {
                 continue;
             }
-            (isExact(given, payment) ? exact : better).add(i);
+            (isExact(given, payment) ? exact : others).add(i);
         }
-        exact.addAll(better);
+        exact.addAll(others);
         return exact;
     }
 
     public static boolean isExact(ItemStack given, ItemStack payment)
     {
-        return ItemStack.areItemsEqual(given, payment) && ItemStack.areItemStackTagsEqual(given, payment);
+        ItemStack shown = TradePayments.unmarked(payment);
+        return ItemStack.areItemsEqual(given, shown) && ItemStack.areItemStackTagsEqual(given, shown);
     }
 }

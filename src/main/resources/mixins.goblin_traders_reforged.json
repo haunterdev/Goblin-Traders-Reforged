@@ -8,6 +8,7 @@
         "IMixinContainerMerchant",
         "MixinContainerRepair",
         "MixinEnchantment",
+        "MixinMerchantRecipeList",
         "MixinSlotMerchantResult"
     ],
     "client": [],

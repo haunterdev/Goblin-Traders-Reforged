@@ -1,26 +1,16 @@
 package com.xy.goblin_traders_reforged.entity;
 
 import com.xy.goblin_traders_reforged.Config;
-import com.xy.goblin_traders_reforged.trades.EntityTrades;
-import com.xy.goblin_traders_reforged.trades.GoblinTrade;
 import com.xy.goblin_traders_reforged.trades.IRaritySettings;
-import com.xy.goblin_traders_reforged.trades.TradeManager;
 import com.xy.goblin_traders_reforged.trades.TradeRarity;
 import com.xy.goblin_traders_reforged.util.Utils;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.village.MerchantRecipe;
-import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class VeinGoblinTrader extends AbstractGoblinEntity
 {
@@ -101,32 +91,8 @@ public class VeinGoblinTrader extends AbstractGoblinEntity
     // ========================================================================
 
     @Override
-    protected void populateTradeData()
+    protected IRaritySettings getRaritySettings(TradeRarity rarity)
     {
-        MerchantRecipeList offers = this.getRecipes(null);
-        if (offers == null) return;
-
-        EntityTrades entityTrades = TradeManager.instance().getTrades(TRADER_TYPE);
-        if (entityTrades == null) return;
-
-        Map<TradeRarity, List<GoblinTrade>> tradeMap = entityTrades.getTradeMap();
-        for (TradeRarity rarity : TradeRarity.values())
-        {
-            IRaritySettings settings = Config.ENTITIES.veinGoblinTrader.trades.getSettings(rarity);
-            if (settings.includeChance() <= 0.0D
-                    || (settings.includeChance() < 1.0D
-                        && this.rand.nextDouble() > settings.includeChance()))
-            {
-                continue;
-            }
-
-            List<GoblinTrade> trades = tradeMap.get(rarity);
-            if (trades == null) continue;
-
-            int min = Math.min(settings.getMinValue(), settings.getMaxValue());
-            int max = Math.max(settings.getMinValue(), settings.getMaxValue());
-            int count = min + this.rand.nextInt(max - min + 1);
-            GoblinTrader.addTrades(offers, trades, count, rarity.shouldShuffle());
-        }
+        return Config.ENTITIES.veinGoblinTrader.trades.getSettings(rarity);
     }
 }
